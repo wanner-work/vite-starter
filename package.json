@@ -1,34 +1,36 @@
 {
   "name": "vite-starter",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsrs --noEmit --fast",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
   "dependencies": {
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
+    "@shadcn/lint": "^0.2.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/redact": "^0.3.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@wanner.work/oxfmt-rules": "^1.0.0",
     "@wanner.work/oxlint-rules": "^1.1.1",
-    "oxc-transform-react": "^0.145.0",
-    "oxfmt": "^0.64.0",
-    "oxlint": "^1.79.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
-    "vite": "8.2.2"
+    "oxc-transform-react": "^0.156.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "tailwindcss": "^4.3.5",
+    "tsrs": "7.1.0-rc.1",
+    "vite": "8.4.1"
   }
 }

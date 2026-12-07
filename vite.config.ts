@@ -1,7 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
+import { redact } from '@tanstack/redact/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [tailwindcss(), react({ compiler: true })]
+  plugins: [tailwindcss(), react({ compiler: true }), redact()]
 })

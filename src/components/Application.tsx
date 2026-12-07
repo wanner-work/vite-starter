@@ -9,7 +9,7 @@ export default function Application() {
       <h1>Vite Starter Template</h1>
       <div>
         <button
-          className="bg-cyan-500 text-white px-2 py-1"
+          className="bg-primary text-primary-foreground px-2 py-1"
           onClick={() => setCount((count) => count + 1)}
         >
           Increase

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0]
+
+### Feature
+
+- Changing to tsrs (Rust port of TypeScript 7) for type checking and as the type-aware backend for oxlint
+- Adding `typecheck` script
+- Adding @shadcn/lint as oxlint plugin with all rules enabled
+- Adding `primary` theme colors instead of raw Tailwind palette colors
+- Adding TanStack Redact as smaller React runtime in the browser (client JS 60.3 KB → 20.6 KB gzip)
+- Update all dependencies to latest released (oxc-transform-react stays on 0.156 because of the @vitejs/plugin-react peer range)
+
 ## [2.0.0]
 
 ### Breaking

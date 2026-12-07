@@ -4,13 +4,14 @@ Minimal starter template to use if SSR is not needed.
 
 It includes:
 
-- Typescript v7
+- Typescript v7 (via [tsrs](https://github.com/oxc-project/tsrs))
 - Vite v8
-- React (React Compiler*)
+- React (React Compiler*) running on [TanStack Redact](https://tanstack.com/redact/latest) in the browser
 - Oxlint
 - Oxfmt
+- [@shadcn/lint](https://github.com/shadcn-ui/lint)
 
-(\* We use the newly released `oxc-transform-react` package for react compiler support so we dont have to use the babel 
+(\* We use the newly released `oxc-transform-react` package for react compiler support so we dont have to use the babel
 version of it.)
 
 ## Getting started
