@@ -37,8 +37,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(oxfmt@0.81.0)
       '@wanner.work/oxlint-rules':
-        specifier: ^1.1.2
-        version: 1.1.2(oxlint@1.96.0)
+        specifier: ^1.2.0
+        version: 1.2.0(@shadcn/lint@0.2.5)(oxlint@1.96.0)
       oxc-transform-react:
         specifier: ^0.156.0
         version: 0.156.0
@@ -896,10 +896,14 @@ packages:
     peerDependencies:
       oxfmt: '>=0.52.0'
 
-  '@wanner.work/oxlint-rules@1.1.2':
-    resolution: {integrity: sha512-EYbvnTxJ5JR8sCb6kHStwD8Y8OOLDb9dn2HVG/dNEL4qwwYsbocQJ/of22vhYJ6EiBsdQ5HPoB5xWDizJ/YL8w==}
+  '@wanner.work/oxlint-rules@1.2.0':
+    resolution: {integrity: sha512-gq4Im1rhGJHJcUZgnd5avsiiMKGmA6qkfS0NueOTCA5dNc6UAbY0qGrcrnTtGeRrD5KP5tftkUqIN3tQ6WCXCA==}
     peerDependencies:
+      '@shadcn/lint': '>=0.2.5'
       oxlint: ^1.70.0
+    peerDependenciesMeta:
+      '@shadcn/lint':
+        optional: true
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
@@ -1624,10 +1628,12 @@ snapshots:
       defu: 6.1.7
       oxfmt: 0.81.0
 
-  '@wanner.work/oxlint-rules@1.1.2(oxlint@1.96.0)':
+  '@wanner.work/oxlint-rules@1.2.0(@shadcn/lint@0.2.5)(oxlint@1.96.0)':
     dependencies:
       defu: 6.1.7
       oxlint: 1.96.0
+    optionalDependencies:
+      '@shadcn/lint': 0.2.5
 
   acorn@8.19.0: {}
 

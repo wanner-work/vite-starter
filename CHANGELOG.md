@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0]
+
+### Feature
+
+- Update @wanner.work/oxlint-rules to 1.2.0 and use its built-in `shadcn` option instead of configuring the @shadcn/lint plugin and rules manually
+- Update CODESTYLE.md to the latest version from https://rules.wanner.work/CODESTYLE.md
+- Simplify the codestyle instruction in AGENTS.md
+
 ## [2.1.1]
 
 ### Fix
