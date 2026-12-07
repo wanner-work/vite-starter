@@ -1,6 +1,6 @@
 {
   "name": "vite-starter",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,8 +24,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "@wanner.work/oxfmt-rules": "^1.0.0",
-    "@wanner.work/oxlint-rules": "^1.1.1",
+    "@wanner.work/oxfmt-rules": "^1.0.1",
+    "@wanner.work/oxlint-rules": "^1.1.2",
     "oxc-transform-react": "^0.156.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",

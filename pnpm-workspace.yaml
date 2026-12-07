@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@wanner.work/oxfmt-rules@1.0.1'
+  - '@wanner.work/oxlint-rules@1.1.2'

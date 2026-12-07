@@ -34,11 +34,11 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.156.0)(vite@8.4.1(jiti@2.7.0))
       '@wanner.work/oxfmt-rules':
-        specifier: ^1.0.0
-        version: 1.0.0(oxfmt@0.81.0)
+        specifier: ^1.0.1
+        version: 1.0.1(oxfmt@0.81.0)
       '@wanner.work/oxlint-rules':
-        specifier: ^1.1.1
-        version: 1.1.1(oxlint@1.96.0)
+        specifier: ^1.1.2
+        version: 1.1.2(oxlint@1.96.0)
       oxc-transform-react:
         specifier: ^0.156.0
         version: 0.156.0
@@ -891,13 +891,13 @@ packages:
       oxc-transform-react:
         optional: true
 
-  '@wanner.work/oxfmt-rules@1.0.0':
-    resolution: {integrity: sha512-ddEDEJ82RHYOLCV+K7JSn4exSLb5fwo2tdOjMctvrNSlyaGZb9OZFfIu7qU4zSt+mGaIwgqFi2WeFFmarUUCmw==}
+  '@wanner.work/oxfmt-rules@1.0.1':
+    resolution: {integrity: sha512-RYpia9xuHCkOSSpMycUcp2UaOV/jF4dhvwpn10yI+lc8i/dRm0s0aXRBTTMdKLfWuPd1TfCkcubRnc5g69ZNtw==}
     peerDependencies:
-      oxfmt: ^0.52.0
+      oxfmt: '>=0.52.0'
 
-  '@wanner.work/oxlint-rules@1.1.1':
-    resolution: {integrity: sha512-gxqJ8FofhP/zxmLj2IkI1c6jPlIINIu6yADTsWMEjiVOSj7bZU11H833uoRGG5Bp1RU6r9AQfP66KnUmXwvICw==}
+  '@wanner.work/oxlint-rules@1.1.2':
+    resolution: {integrity: sha512-EYbvnTxJ5JR8sCb6kHStwD8Y8OOLDb9dn2HVG/dNEL4qwwYsbocQJ/of22vhYJ6EiBsdQ5HPoB5xWDizJ/YL8w==}
     peerDependencies:
       oxlint: ^1.70.0
 
@@ -1619,12 +1619,12 @@ snapshots:
       babel-plugin-react-compiler: 1.0.0
       oxc-transform-react: 0.156.0
 
-  '@wanner.work/oxfmt-rules@1.0.0(oxfmt@0.81.0)':
+  '@wanner.work/oxfmt-rules@1.0.1(oxfmt@0.81.0)':
     dependencies:
       defu: 6.1.7
       oxfmt: 0.81.0
 
-  '@wanner.work/oxlint-rules@1.1.1(oxlint@1.96.0)':
+  '@wanner.work/oxlint-rules@1.1.2(oxlint@1.96.0)':
     dependencies:
       defu: 6.1.7
       oxlint: 1.96.0

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1]
+
+### Fix
+
+- Update @wanner.work/oxlint-rules to 1.1.2 and @wanner.work/oxfmt-rules to 1.0.1 (fixes the oxfmt peer dependency warning)
+- Exclude the freshly released @wanner.work packages from pnpm's minimum release age check in `pnpm-workspace.yaml`
+
 ## [2.1.0]
 
 ### Feature
