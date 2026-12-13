@@ -6,6 +6,7 @@ It includes:
 
 - Typescript v7 (via [tsrs](https://github.com/oxc-project/tsrs))
 - Vite v8
+- TanStack Router with file-based routing and automatic code splitting
 - React (React Compiler*) running on [TanStack Redact](https://tanstack.com/redact/latest) in the browser
 - Oxlint
 - Oxfmt
@@ -23,6 +24,14 @@ pnpx giget@latest gh:wanner-work/vite-starter ./vite-starter
 ```
 
 ## Good to know
+
+### Routing
+
+Routes live in `src/routes/`. Add a route file exporting `Route` via
+`createFileRoute` and keep its page component in `src/components/`.
+`__root.tsx` provides the root layout, and `index.tsx` renders the home page.
+Run `pnpm dev` or `pnpm build` to regenerate `src/routeTree.gen.ts`; commit
+that file without editing it manually. See `AGENTS.md` for routing conventions.
 
 ### JetBrains IDEs
 
