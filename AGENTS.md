@@ -6,10 +6,15 @@ Read and follow CODESTYLE.md before writing or changing code.
 
 ## Project layout
 
-- Keep browser code in `client/` and server code in `server/`.
+- This starter uses the split source tree from `CODESTYLE.md`: browser code
+  in `client/` and server code in `server/`. A frontend-only copy can keep
+  `client/` to preserve the existing Vite, Router and TypeScript paths.
 - Add `shared/` only when both sides need the same code or types. Follow the
-  same file-kind and domain structure as in `client/` and `server/`. See
-  `CODESTYLE.md` for the dependency boundaries.
+  same file-kind and domain structure as in `client/` and `server/`, for
+  example `shared/methods/dates/formatDate.ts`.
+- Keep `shared/` independent of `client/` and `server/`, with no secrets or
+  browser-only or server-only dependencies. `client/` may import only types
+  from `server/`, such as the oRPC router type.
 
 ## Frontend-only setup
 

@@ -12,8 +12,8 @@ is still required.
 
 ## Quick reference
 
-- [ ] Browser code lives in `client/`, server code in `server/`. Add `shared/`
-      when both sides need the same code or types. Group by file kind in each.
+- [ ] Use one folder per kind of file within `client/`, `server/` and optional
+      `shared/`.
 - [ ] One thing per file, default-exported, file name = exported name.
 - [ ] Components: `client/components/PascalName.tsx`,
       `export default function PascalName`, local non-exported
@@ -29,8 +29,9 @@ is still required.
 - [ ] Constants: `constants/UPPER_SNAKE.ts`, one plain object literal,
       default-exported, no `as const`, static data only (no state).
 - [ ] Classes: `classes/PascalName.ts`, `export default class PascalName`.
-- [ ] `Options` interfaces stay local or are imported from `types/`.
-- [ ] `lib/` holds only code you did not write. Your own code never goes there.
+- [ ] `Options` interfaces stay local or are imported from a `types/` folder.
+- [ ] `lib/` holds only code you did not write. Your own code never goes
+      there.
 - [ ] Group files into domain subfolders, not flat with name prefixes.
 - [ ] Every promise is awaited, returned or explicitly handled.
 - [ ] No unused variables or imports.
@@ -45,72 +46,49 @@ is still required.
 ```text
 /
 ├── client/
-│   ├── api/             # browser-side service clients
-│   ├── components/      # React components (.tsx)
-│   │   └── ui/          # optional: generated shadcn/ui primitives, stays flat
-│   ├── methods/         # standalone, reusable functions
-│   ├── hooks/           # React hooks
-│   ├── contexts/        # shared React context objects
-│   ├── interfaces/      # standalone interfaces
-│   ├── types/           # shared types, generic types, Options interfaces
-│   ├── constants/       # grouped readonly constants
-│   ├── enums/           # TypeScript enums
-│   ├── classes/         # plain TypeScript classes
-│   ├── styles/          # all stylesheets
-│   ├── lib/             # third-party / vendored code only, never your own
-│   └── routes/          # TanStack Router
+│   ├── components/
+│   │   └── account/UserBadge.tsx
+│   ├── hooks/
+│   │   └── useCurrentUser.ts
+│   └── styles/
+│       └── style.css
 ├── server/
-│   ├── api/             # Nitro API handlers
-│   ├── database/        # Drizzle schema and migrations
-│   ├── handlers/        # server-side integrations
-│   ├── procedures/      # oRPC procedures
-│   ├── routes/          # other Nitro routes
-│   └── methods/         # server-only functions, as needed
-├── shared/              # only when both sides need the same code or types
-│   ├── constants/       # static data safe to expose to the browser
-│   ├── interfaces/      # interfaces used on both sides
-│   ├── methods/         # runtime-independent functions
-│   └── types/           # types used on both sides
-├── AGENTS.md
-├── CODESTYLE.md
-├── oxfmt.config.ts
-└── oxlint.config.ts
+│   ├── methods/
+│   │   └── auth/lookupUser.ts
+│   └── constants/
+│       └── API.ts
+└── shared/              # optional: code used by both
+    ├── interfaces/
+    │   └── UserProfile.ts
+    └── types/
+        └── UserRole.ts
 ```
 
 - **Enforced:** rules are folder-scoped. They match a path segment
   (`/components/`, `/methods/`, `/hooks/`, `/interfaces/`, `/types/`,
-  `/constants/`, `/classes/`) at any depth, including subfolders.
-- **Convention:** application code lives under `client/`, `server/` or
-  `shared/`. Only create the folders you need. The file-kind and naming rules
-  are the same in all three.
+  `/constants/`, `/classes/`) at any depth. The same checks apply whether
+  the folder is under `client/`, `server/` or `shared/`.
+- **Convention:** put browser code in `client/` and backend code in `server/`
+  at the project root. Add `shared/` only for code used by both. Within each
+  source tree, create only the folders you need.
 - **Convention:** folder names are lowercase (letters, digits, hyphens).
 - **Convention:** stylesheets (`.css`, `.scss`, ...) live only in
-  `client/styles/`. No co-located styles.
+  `client/styles/`.
 - **Convention:** in non-trivial projects, group files into subfolders by
   feature or domain (`client/components/auth/LoginForm.tsx`,
   `shared/methods/food/addDays.ts`). Nest as deep as useful. Do not dump
-  everything flat. `client/components/ui/` stays flat (CLI-managed).
+  everything flat. `components/ui/` stays flat (CLI-managed).
 - **Convention:** the subfolder carries the domain, so names stay short. Use
   `shared/methods/food/addDays.ts`, not `shared/methods/addFoodDays.ts`. When
   moving many files, create the domain folder instead of prefixing names.
 - **Convention:** the package does not ignore anything by itself. Exclude
-  vendored `lib/` directories (and `client/components/ui/` if you use
-  shadcn/ui, whose generated files use named exports) via `ignorePatterns`
-  in `oxlint.config.ts`.
-
-### `shared/`
-
-- Add `shared/` only when both the client and server need the same code or
-  types. Organise it by file kind first, then by domain, for example
-  `shared/methods/dates/formatDate.ts` or `shared/interfaces/users/User.ts`.
-- `shared/` must not import from `client/` or `server/`. Keep it safe to
-  bundle for the browser: no secrets, server-only dependencies or
-  browser-only APIs. Client imports from `server/` are type-only, such as
-  the oRPC router type.
+  `lib/` under the source roots you use via `ignorePatterns` in
+  `oxlint.config.ts`. If you use shadcn/ui, also exclude the generated
+  `components/ui/` folder, whose files use named exports.
 
 ### `lib/`
 
-Keep `lib/` for code you did not write: vendored packages, copied snippets
+Use `lib/` for code you did not write: vendored packages, copied snippets
 from a library, generated clients.
 
 - **Convention:** your own code never goes into `lib/`: no domain models, no
@@ -125,17 +103,17 @@ from a library, generated clients.
 - **Convention:** folders whose structure a framework dictates
   (`client/routes/`, `server/api/`, `server/routes/`,
   `server/middleware/`) follow the framework. Keep them thin.
-- **Convention:** everything else, including server-side helpers, follows
-  the same folders as the client: `server/methods/`, `server/interfaces/`,
-  `server/constants/` and so on. A `utils/` folder with many exports per
-  file is not an exception.
+- **Convention:** group the rest of the code by kind in each source tree:
+  for example, `client/components/auth/`, `server/methods/auth/` and
+  `shared/interfaces/`. A `utils/` folder with many exports per file is
+  not an exception.
 
 ## Components
 
 Applies to `.tsx` / `.jsx` files in `/components/`.
 
 - `component-file-extension`: every file in `/components/` must be `.tsx`
-  (or `.jsx`). Put helpers in `methods/`, types in `interfaces/`.
+  (or `.jsx`). Put helpers in `methods/` and interfaces in `interfaces/`.
 - `component-naming-convention`: the default export name starts with an
   uppercase letter and matches the file name.
 - `component-require-default-export`: the file must have a default export.
@@ -422,7 +400,7 @@ Applies to projects using Tailwind CSS. **Convention**, enforced by
   (`bg-background`, `text-muted-foreground`), never raw palette colors
   (`bg-zinc-100`) or hex values.
 - Change the look of a design-system component through its variants and
-  sizes, not through `className`. Add a variant in `client/components/ui/` when
+  sizes, not through `className`. Add a variant in `components/ui/` when
   a treatment recurs. `className` on a component is for layout (margin,
   width, position).
 - Add recurring values as `@theme` tokens instead of arbitrary values like
@@ -463,7 +441,9 @@ Enabled by `defineConfigWithRules` in addition to the rules above:
   do not prefix them to hide them.
 
 Plugins `import`, `eslint`, `typescript`, `react`, `unicorn` and `oxc` are on,
-with type-aware linting and type checking enabled, so type errors fail lint.
+with type-aware linting and type checking enabled. Install `tsrs` with
+Oxlint 1.92 or later to check types during lint using your `tsconfig.json`.
+For a check of the full TypeScript project, run `pnpm exec tsrs --noEmit`.
 
 ## Formatting
 
