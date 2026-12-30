@@ -2,60 +2,15 @@
 
 ## Codestyle
 
-Read and follow CODESTYLE.md before writing or changing code.
+Read and follow [CODESTYLE.md](CODESTYLE.md) before writing or changing code.
 
 ## Project layout
 
-- This starter uses the split source tree from `CODESTYLE.md`: browser code
-  in `client/` and server code in `server/`. A frontend-only copy can keep
-  `client/` to preserve the existing Vite, Router and TypeScript paths.
-- Add `shared/` only when both sides need the same code or types. Follow the
-  same file-kind and domain structure as in `client/` and `server/`, for
-  example `shared/methods/dates/formatDate.ts`.
+- Browser code lives in `client/`, server code in `server/`, and code or
+  types used by both in `shared/`.
 - Keep `shared/` independent of `client/` and `server/`, with no secrets or
   browser-only or server-only dependencies. `client/` may import only types
   from `server/`, such as the oRPC router type.
-
-## Frontend-only setup
-
-When setting up a new project from this template, confirm whether it needs
-its own backend. For a frontend-only project, simplify the new copy before
-adding features:
-
-1. Replace the login and PostgreSQL-backed counter in
-   `client/components/Application.tsx` with the project's frontend. Remove
-   the unused auth and counter components, the auth session query in
-   `client/methods/auth/`, and the Better Auth and oRPC clients in `client/api/`.
-2. Remove the `nitro/vite` import and plugin from `vite.config.ts`. Remove
-   `server/`, `docker-compose.yml` and `drizzle.config.ts` from the new copy.
-   Remove their entries from `tsconfig.json` and the lint and format ignore
-   lists, keeping the generated route tree excluded.
-3. Remove the `start` and `db:*` scripts and the backend `.env.example`
-   entries (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_URL`,
-   `BETTER_AUTH_SECRET` and `PORT`). Remove the unused backend dependencies
-   so pnpm updates the lockfile:
-
-   ```bash
-   pnpm remove nitro @orpc/client @orpc/server @orpc/tanstack-query \
-     better-auth @better-auth/drizzle-adapter drizzle-orm drizzle-kit postgres
-   ```
-
-   Keep TanStack Query if the frontend calls an external API. If it is unused,
-   remove its provider and router context before removing the package. Keep
-   Zod if the frontend uses it for validation.
-
-4. Keep the React, Vite, TanStack Router and wanner.work rules setup. Update
-   the new project's docs to describe its frontend-only setup. Verify that
-   `pnpm dev` works without Docker or backend environment variables, and that
-   `pnpm build` generates `dist/`. Run `pnpm lint`, `pnpm typecheck` and
-   `pnpm format:check`. Use `pnpm preview` to check the static build locally.
-
-## Commits
-
-Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
-one line, `type(scope)?: description` in lowercase English imperative, e.g.
-`feat: add a hero intro`, `fix(hero): hide the cursor sooner`,
-`docs: update the readme`. Use `!` after the type for breaking changes.
 
 ## Routing
 
@@ -112,6 +67,53 @@ one line, `type(scope)?: description` in lowercase English imperative, e.g.
 
 ## Checks
 
-- `pnpm lint` uses the shared rules' type-aware linting and TypeScript
-  diagnostics via TSRS. Run `pnpm typecheck` for a standalone TSRS check of
-  the whole TypeScript project, including the generated route tree.
+Before finishing code changes, run these checks:
+
+- `pnpm lint` runs the shared rules with type-aware linting and TypeScript
+  diagnostics via TSRS.
+- `pnpm typecheck` checks the whole TypeScript project, including the
+  generated route tree.
+- `pnpm format:check` verifies formatting without changing files.
+  Use `pnpm format` to apply formatting.
+
+## Commits
+
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+one line, `type(scope)?: description` in lowercase English imperative, e.g.
+`feat: add a hero intro`, `fix(hero): hide the cursor sooner`,
+`docs: update the readme`. Use `!` after the type for breaking changes.
+
+## Frontend-only setup
+
+When setting up a new project from this template, confirm whether it needs
+its own backend. For a frontend-only project, simplify the new copy before
+adding features:
+
+1. Keep `client/` to preserve the existing Vite, Router and TypeScript paths.
+   Replace the login and PostgreSQL-backed counter in
+   `client/components/Application.tsx` with the project's frontend. Remove
+   the unused auth and counter components, the auth session query in
+   `client/methods/auth/`, and the Better Auth and oRPC clients in `client/api/`.
+2. Remove the `nitro/vite` import and plugin from `vite.config.ts`. Remove
+   `server/`, `docker-compose.yml` and `drizzle.config.ts`. Remove stale
+   backend entries from `tsconfig.json` and the lint and format ignore
+   lists, keeping the generated route tree excluded.
+3. Remove the `start` and `db:*` scripts and the backend `.env.example`
+   entries (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_URL`,
+   `BETTER_AUTH_SECRET` and `PORT`). Remove the unused backend dependencies
+   so pnpm updates the lockfile:
+
+   ```bash
+   pnpm remove nitro @orpc/client @orpc/server @orpc/tanstack-query \
+     better-auth @better-auth/drizzle-adapter drizzle-orm drizzle-kit postgres
+   ```
+
+   Keep TanStack Query if the frontend calls an external API. If it is unused,
+   remove its provider and router context before removing the package. Keep
+   Zod if the frontend uses it for validation.
+
+4. Keep the React, Vite, TanStack Router and wanner.work rules setup. Update
+   the new project's docs for frontend-only setup. Verify that `pnpm dev`
+   works without Docker or backend environment variables, and that
+   `pnpm build` generates `dist/`. Run the [checks above](#checks) and use
+   `pnpm preview` to check the static build locally.
