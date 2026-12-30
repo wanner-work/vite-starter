@@ -1,9 +1,13 @@
 import { chromium } from 'playwright'
 import { test as baseTest } from 'vitest'
 import TEST_APP from '../constants/TEST_APP'
+import TEST_DATABASE from '../constants/TEST_DATABASE'
 import TEST_RESULTS from '../constants/TEST_RESULTS'
+import clearTestDatabase from '../methods/database/clearTestDatabase'
+import connectTestDatabase from '../methods/database/connectTestDatabase'
 
-// One browser for the run, and a fresh context with its own cookies per test.
+// One browser and database connection per worker. Each test gets an empty
+// database and a fresh browser context with its own cookies.
 const test = baseTest
   .extend('browserType', { scope: 'worker' }, () => chromium)
   .extend(
@@ -15,6 +19,16 @@ const test = baseTest
       return browser
     }
   )
+  .extend('databaseURL', { scope: 'worker' }, () => TEST_DATABASE.url)
+  .extend('database', { scope: 'worker' }, ({ databaseURL }, { onCleanup }) => {
+    const database = connectTestDatabase(databaseURL)
+    onCleanup(() => database.$client.end({ timeout: 5 }))
+    return database
+  })
+  // Runs for every test, so each one starts from an empty database.
+  .extend('emptyDatabase', { auto: true }, async ({ database }) => {
+    await clearTestDatabase(database)
+  })
   .extend('page', async ({ browser, task }, { onCleanup }) => {
     const context = await browser.newContext({ baseURL: TEST_APP.url })
     // Record every test, but keep the trace only when it fails.

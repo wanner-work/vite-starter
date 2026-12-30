@@ -99,37 +99,43 @@ Layout:
 tests/
   unit/              code tests
   e2e/               browser tests
-    setup/           global.ts starts the run; database.ts resets per test
-    test.ts          test with a page in a fresh browser context
-  constants/         SEED_DATA, TEST_DATABASE, TEST_APP, TEST_RESULTS
-  methods/database/  start, migrate, reset and seed the test database
+    setup/global.ts  starts the app and database for the run
+    test.ts          test with database and page fixtures
+  constants/         TEST_DATABASE, TEST_APP, TEST_RESULTS
+  interfaces/        TestUser
+  types/             TestDatabase
+  methods/database/  start, migrate and clear the database, create test data
   methods/app/       build and serve the app
   methods/e2e/       shared browser steps such as signIn, trace report
-  scripts/           plain Node entry points for package scripts
 ```
 
 - Follow CODESTYLE.md in `tests/` as well. Lint enforces the folder rules
-  only in `tests/methods/` and `tests/constants/`, so put every shared
-  helper or data object there, never into test, setup or script files.
+  only in the file-kind folders such as `tests/methods/`,
+  `tests/constants/`, `tests/interfaces/` and `tests/types/`, so put every
+  shared helper, data object or shape there, never into test or setup
+  files.
 - Import client code with `@/`, as the client does, and server code and
   other test files with relative paths.
-- E2E tests import `test` from `tests/e2e/test.ts` and use its `page`,
-  which also records the trace.
+- E2E tests import `test` from `tests/e2e/test.ts` and use its `database`
+  and `page` fixtures. The `page` also records the trace.
   Locate elements by role, label or text, as a user would. Wait with
   Playwright's `waitFor` and assert changing values with `expect.poll`.
-- Every E2E test starts from the seed. Put seed values in
-  `tests/constants/SEED_DATA.ts` and insert them in
-  `tests/methods/database/seedTestDatabase.ts` with the Drizzle schemas.
-  The reset empties all tables in the public schema itself, so new tables
-  only need seed data if tests rely on it. Never point seeds or resets at
-  `DATABASE_URL`.
+- Every E2E test starts with an empty database: an automatic fixture
+  empties all tables in the public schema, so new tables need no change.
+  Each test creates only the data it needs through the `database` fixture,
+  e.g. `const user = await createTestUser(database)`. There is no shared
+  seed; never rely on data from another test.
+- Add a factory in `tests/methods/database/` for each new kind of test data,
+  such as `createTestUser` or `setTestCounter`. Insert with the Drizzle
+  schemas from `server/database/schema/`, give every field a sensible
+  default that is unique where the schema requires it, accept overrides as
+  `Options`, and return what the test needs, such as credentials. Never
+  point test data at `DATABASE_URL`.
 - When an E2E test fails, read its trace before changing code. The run ends
   by listing the files in `test-results/traces/`. Open one with
   `pnpm exec playwright trace open <file>` and inspect it with the `trace`
   subcommands of `pnpm exec playwright`: `summary`, `actions`, `errors`,
   `requests`, `console` and `snapshot <id>`. Run `trace close` when done.
-- `pnpm db:seed:test` starts, migrates and seeds the test database by hand
-  and leaves it running for inspection.
 - When the server needs a new environment variable, add a test value in
   `tests/methods/app/startTestApp.ts`.
 - Run `pnpm test:e2e` after changes that affect the app's behaviour.
@@ -178,10 +184,9 @@ adding features:
 
 5. Replace the backend-specific examples in `tests/unit/` and `tests/e2e/`
    with tests for the new frontend. Remove `tests/methods/database/`,
-   `tests/methods/e2e/signIn.ts`, `tests/scripts/`,
-   `tests/e2e/setup/database.ts` with the `setupFiles` entry that loads it
-   in `vitest.config.ts`, `SEED_DATA` and `TEST_DATABASE` in
-   `tests/constants/`, the `db:seed:test` script and the database steps in
+   `tests/methods/e2e/signIn.ts`, `tests/interfaces/TestUser.ts`,
+   `tests/types/TestDatabase.ts`, `tests/constants/TEST_DATABASE.ts`, the
+   database fixtures in `tests/e2e/test.ts` and the database steps in
    `tests/e2e/setup/global.ts`. In
    `tests/methods/app/startTestApp.ts`, start
    `pnpm preview --host 127.0.0.1 --port 4173` without backend environment

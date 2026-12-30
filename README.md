@@ -63,25 +63,33 @@ Open [http://localhost:5173](http://localhost:5173). Use `pnpm build` and
   with `pnpm exec playwright trace open <file>` followed by
   `pnpm exec playwright trace actions`. Each run deletes the traces of the
   previous one.
-- Before every E2E test, the test database is emptied and seeded with
-  `tests/constants/SEED_DATA.ts`, so tests never depend on each other.
-- `pnpm db:seed:test` starts, migrates and seeds the test database by hand
-  and leaves it running, for example to inspect the seeded state. Seeds and
-  resets only ever target the test database, never the `DATABASE_URL` from
-  `.env`.
+- Every E2E test starts with an empty test database and creates the data it
+  needs itself, so tests never depend on each other or on a shared seed:
+
+  ```ts
+  test('signs in', async ({ database, page }) => {
+    const user = await createTestUser(database)
+    await signIn(page, user)
+  })
+  ```
+
+  The tests only ever touch the test database, never the `DATABASE_URL`
+  from `.env`.
+
 - `pnpm test:all` runs both projects.
 
 ```text
 tests/
   unit/              code tests, no app or database
   e2e/               browser tests
-    setup/           start the app and database, reset before each test
-    test.ts          test with a fresh browser page per test
-  constants/         seed data, test database and app address
-  methods/database/  start, migrate, reset and seed the test database
+    setup/global.ts  start the app and database for the run
+    test.ts          test with database and page fixtures
+  constants/         test database, app address and result folders
+  interfaces/        shapes such as TestUser
+  types/             TestDatabase
+  methods/database/  start, migrate and clear the test database, create data
   methods/app/       build and serve the app for E2E tests
   methods/e2e/       shared browser steps such as signing in
-  scripts/seed.ts    entry point for pnpm db:seed:test
 ```
 
 See [AGENTS.md](AGENTS.md) and [CODESTYLE.md](CODESTYLE.md) for project conventions.
