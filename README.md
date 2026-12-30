@@ -57,6 +57,12 @@ Open [http://localhost:5173](http://localhost:5173). Use `pnpm build` and
   builds the app and serves it on port 4173. Afterwards it stops the app,
   and the database too if the run started it; the database keeps no data
   after it stops.
+- Every E2E test records a Playwright trace. Traces of failed tests are kept
+  in `test-results/traces/`, and the run ends by listing them. Open one with
+  `pnpm exec playwright show-trace <file>`, or inspect it in the terminal
+  with `pnpm exec playwright trace open <file>` followed by
+  `pnpm exec playwright trace actions`. Each run deletes the traces of the
+  previous one.
 - Before every E2E test, the test database is emptied and seeded with
   `tests/constants/SEED_DATA.ts`, so tests never depend on each other.
 - `pnpm db:seed:test` starts, migrates and seeds the test database by hand

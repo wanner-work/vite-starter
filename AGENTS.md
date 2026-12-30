@@ -101,10 +101,10 @@ tests/
   e2e/               browser tests
     setup/           global.ts starts the run; database.ts resets per test
     test.ts          test with a page in a fresh browser context
-  constants/         SEED_DATA, TEST_DATABASE, TEST_APP
+  constants/         SEED_DATA, TEST_DATABASE, TEST_APP, TEST_RESULTS
   methods/database/  start, migrate, reset and seed the test database
   methods/app/       build and serve the app
-  methods/e2e/       shared browser steps such as signIn
+  methods/e2e/       shared browser steps such as signIn, trace report
   scripts/           plain Node entry points for package scripts
 ```
 
@@ -113,7 +113,8 @@ tests/
   helper or data object there, never into test, setup or script files.
 - Import client code with `@/`, as the client does, and server code and
   other test files with relative paths.
-- E2E tests import `test` from `tests/e2e/test.ts` and use its `page`.
+- E2E tests import `test` from `tests/e2e/test.ts` and use its `page`,
+  which also records the trace.
   Locate elements by role, label or text, as a user would. Wait with
   Playwright's `waitFor` and assert changing values with `expect.poll`.
 - Every E2E test starts from the seed. Put seed values in
@@ -122,6 +123,11 @@ tests/
   The reset empties all tables in the public schema itself, so new tables
   only need seed data if tests rely on it. Never point seeds or resets at
   `DATABASE_URL`.
+- When an E2E test fails, read its trace before changing code. The run ends
+  by listing the files in `test-results/traces/`. Open one with
+  `pnpm exec playwright trace open <file>` and inspect it with the `trace`
+  subcommands of `pnpm exec playwright`: `summary`, `actions`, `errors`,
+  `requests`, `console` and `snapshot <id>`. Run `trace close` when done.
 - `pnpm db:seed:test` starts, migrates and seeds the test database by hand
   and leaves it running for inspection.
 - When the server needs a new environment variable, add a test value in
