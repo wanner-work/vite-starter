@@ -14,8 +14,17 @@
     "jsx": "react-jsx",
     "strict": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./client/*"]
     }
   },
-  "include": ["src", "global.d.ts"]
+  "include": [
+    "client",
+    "server",
+    "shared",
+    "global.d.ts",
+    "drizzle.config.ts",
+    "vite.config.ts",
+    "oxlint.config.ts",
+    "oxfmt.config.ts"
+  ]
 }

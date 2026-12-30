@@ -12,30 +12,30 @@ is still required.
 
 ## Quick reference
 
-- [ ] TypeScript + React code lives in `src/`, one folder per kind of file.
+- [ ] Browser code lives in `client/`, server code in `server/`. Add `shared/`
+      when both sides need the same code or types. Group by file kind in each.
 - [ ] One thing per file, default-exported, file name = exported name.
-- [ ] Components: `src/components/PascalName.tsx`,
+- [ ] Components: `client/components/PascalName.tsx`,
       `export default function PascalName`, local non-exported
       `interface Props` above it.
 - [ ] Functions inside components are arrow functions; everywhere else use
       function declarations.
-- [ ] Methods: `src/methods/camelName.ts`, `export default function camelName`.
-- [ ] Hooks: `src/hooks/useName.ts`, `export default function useName`.
-- [ ] Interfaces: `src/interfaces/PascalName.ts`,
+- [ ] Methods: `methods/camelName.ts`, `export default function camelName`.
+- [ ] Hooks: `client/hooks/useName.ts`, `export default function useName`.
+- [ ] Interfaces: `interfaces/PascalName.ts`,
       `export default interface PascalName`, no `I` prefix.
 - [ ] Prefer `interface` everywhere. `type` only for what an interface
-      cannot express (unions, mapped types), and only in `src/types/`.
-- [ ] Constants: `src/constants/UPPER_SNAKE.ts`, one plain object literal,
+      cannot express (unions, mapped types), and only in `types/`.
+- [ ] Constants: `constants/UPPER_SNAKE.ts`, one plain object literal,
       default-exported, no `as const`, static data only (no state).
-- [ ] Classes: `src/classes/PascalName.ts`, `export default class PascalName`.
-- [ ] `Options` interfaces stay local or are imported from `src/types/`.
-- [ ] `src/lib/` holds only code you did not write. Your own code never goes
-      there.
+- [ ] Classes: `classes/PascalName.ts`, `export default class PascalName`.
+- [ ] `Options` interfaces stay local or are imported from `types/`.
+- [ ] `lib/` holds only code you did not write. Your own code never goes there.
 - [ ] Group files into domain subfolders, not flat with name prefixes.
 - [ ] Every promise is awaited, returned or explicitly handled.
 - [ ] No unused variables or imports.
 - [ ] Formatting: no semicolons, single quotes, no trailing commas, 80 columns.
-- [ ] Folder names lowercase; stylesheets only in `src/styles/`.
+- [ ] Folder names lowercase; stylesheets only in `client/styles/`.
 - [ ] Tailwind projects style with utilities, variants and theme tokens. No
       feature CSS files, no custom class names.
 - [ ] Run lint and format, fix every error. Never disable a rule to silence it.
@@ -44,7 +44,8 @@ is still required.
 
 ```text
 /
-├── src/
+├── client/
+│   ├── api/             # browser-side service clients
 │   ├── components/      # React components (.tsx)
 │   │   └── ui/          # optional: generated shadcn/ui primitives, stays flat
 │   ├── methods/         # standalone, reusable functions
@@ -57,8 +58,19 @@ is still required.
 │   ├── classes/         # plain TypeScript classes
 │   ├── styles/          # all stylesheets
 │   ├── lib/             # third-party / vendored code only, never your own
-│   ├── app/             # optional: Next.js App Router
-│   └── routes/          # optional: React Router / TanStack Router
+│   └── routes/          # TanStack Router
+├── server/
+│   ├── api/             # Nitro API handlers
+│   ├── database/        # Drizzle schema and migrations
+│   ├── handlers/        # server-side integrations
+│   ├── procedures/      # oRPC procedures
+│   ├── routes/          # other Nitro routes
+│   └── methods/         # server-only functions, as needed
+├── shared/              # only when both sides need the same code or types
+│   ├── constants/       # static data safe to expose to the browser
+│   ├── interfaces/      # interfaces used on both sides
+│   ├── methods/         # runtime-independent functions
+│   └── types/           # types used on both sides
 ├── AGENTS.md
 ├── CODESTYLE.md
 ├── oxfmt.config.ts
@@ -68,39 +80,50 @@ is still required.
 - **Enforced:** rules are folder-scoped. They match a path segment
   (`/components/`, `/methods/`, `/hooks/`, `/interfaces/`, `/types/`,
   `/constants/`, `/classes/`) at any depth, including subfolders.
-- **Convention:** all `.ts` / `.tsx` code lives under `src/`. Only create the
-  folders you need.
+- **Convention:** application code lives under `client/`, `server/` or
+  `shared/`. Only create the folders you need. The file-kind and naming rules
+  are the same in all three.
 - **Convention:** folder names are lowercase (letters, digits, hyphens).
 - **Convention:** stylesheets (`.css`, `.scss`, ...) live only in
-  `src/styles/`. No co-located styles.
+  `client/styles/`. No co-located styles.
 - **Convention:** in non-trivial projects, group files into subfolders by
-  feature or domain (`src/components/auth/LoginForm.tsx`,
-  `src/methods/food/addDays.ts`). Nest as deep as useful. Do not dump
-  everything flat. `src/components/ui/` stays flat (CLI-managed).
+  feature or domain (`client/components/auth/LoginForm.tsx`,
+  `shared/methods/food/addDays.ts`). Nest as deep as useful. Do not dump
+  everything flat. `client/components/ui/` stays flat (CLI-managed).
 - **Convention:** the subfolder carries the domain, so names stay short. Use
-  `src/methods/food/addDays.ts`, not `src/methods/addFoodDays.ts`. When
+  `shared/methods/food/addDays.ts`, not `shared/methods/addFoodDays.ts`. When
   moving many files, create the domain folder instead of prefixing names.
 - **Convention:** the package does not ignore anything by itself. Exclude
-  `src/lib/` (and `src/components/ui/` if you use shadcn/ui, whose generated
-  files use named exports) via `ignorePatterns` in `oxlint.config.ts`.
+  vendored `lib/` directories (and `client/components/ui/` if you use
+  shadcn/ui, whose generated files use named exports) via `ignorePatterns`
+  in `oxlint.config.ts`.
 
-### `src/lib/`
+### `shared/`
 
-`src/lib/` is excluded from linting, which makes it an escape hatch. Keep it
-for code you did not write: vendored packages, copied snippets from a
-library, generated clients.
+- Add `shared/` only when both the client and server need the same code or
+  types. Organise it by file kind first, then by domain, for example
+  `shared/methods/dates/formatDate.ts` or `shared/interfaces/users/User.ts`.
+- `shared/` must not import from `client/` or `server/`. Keep it safe to
+  bundle for the browser: no secrets, server-only dependencies or
+  browser-only APIs. Client imports from `server/` are type-only, such as
+  the oRPC router type.
+
+### `lib/`
+
+Keep `lib/` for code you did not write: vendored packages, copied snippets
+from a library, generated clients.
 
 - **Convention:** your own code never goes into `lib/`: no domain models, no
   helpers, no wrappers, no API clients you wrote. Split it into
   `interfaces/`, `types/`, `methods/`, `constants/` and `classes/`.
 - **Convention:** if a tool requires a fixed path in `lib/` (shadcn/ui
-  expects `cn` in `src/lib/utils.ts` via `components.json`), keep that one
+  expects `cn` in `client/lib/utils.ts` via `components.json`), keep that one
   file and list the exception in `AGENTS.md`.
 
 ### Framework folders
 
 - **Convention:** folders whose structure a framework dictates
-  (`src/app/`, `src/routes/`, `server/api/`, `server/routes/`,
+  (`client/routes/`, `server/api/`, `server/routes/`,
   `server/middleware/`) follow the framework. Keep them thin.
 - **Convention:** everything else, including server-side helpers, follows
   the same folders as the client: `server/methods/`, `server/interfaces/`,
@@ -112,7 +135,7 @@ library, generated clients.
 Applies to `.tsx` / `.jsx` files in `/components/`.
 
 - `component-file-extension`: every file in `/components/` must be `.tsx`
-  (or `.jsx`). Put helpers in `src/methods/`, types in `src/interfaces/`.
+  (or `.jsx`). Put helpers in `methods/`, types in `interfaces/`.
 - `component-naming-convention`: the default export name starts with an
   uppercase letter and matches the file name.
 - `component-require-default-export`: the file must have a default export.
@@ -126,12 +149,12 @@ Applies to `.tsx` / `.jsx` files in `/components/`.
   is also allowed.
 - `component-outside-components-folder` (**warning**): uppercase-named
   functions (components) belong in `/components/`. Framework route files in
-  `src/app/` or `src/routes/` may trigger it; keep their logic in components.
+  `client/routes/` may trigger it; keep their logic in components.
 - `method-inside-components-arrow-function`: functions declared inside the
   component body are arrow functions.
 
 ```tsx
-// src/components/ProfileCard.tsx (Do)
+// client/components/ProfileCard.tsx (Do)
 interface Props {
   name: string
   onSelect: (name: string) => void
@@ -147,7 +170,7 @@ export default function ProfileCard({ name, onSelect }: Props) {
 ```
 
 ```tsx
-// src/components/profileCard.tsx (Don't)
+// client/components/profileCard.tsx (Don't)
 export type Props = { name: string }
 
 const profileCard = ({ name }: Props) => {
@@ -182,7 +205,7 @@ Applies to `.ts` / `.tsx` files in `/methods/`.
   (`createUser.ts` → `createUser`).
 
 ```ts
-// src/methods/buildRequest.ts (Do)
+// server/methods/buildRequest.ts (Do)
 interface Options {
   includeMetadata: boolean
 }
@@ -193,7 +216,7 @@ export default function buildRequest(id: string, options: Options) {
 ```
 
 ```ts
-// src/methods/buildRequest.ts (Don't)
+// server/methods/buildRequest.ts (Don't)
 export interface Options {
   includeMetadata: boolean
 }
@@ -221,7 +244,7 @@ Applies to `.ts` / `.tsx` files in `/hooks/`.
   local or imported from `/types/`, never exported from the hook file.
 
 ```ts
-// src/hooks/useViewport.ts (Do)
+// client/hooks/useViewport.ts (Do)
 import { useState } from 'react'
 
 export default function useViewport() {
@@ -232,7 +255,7 @@ export default function useViewport() {
 ```
 
 ```ts
-// src/hooks/viewport.ts (Don't)
+// client/hooks/viewport.ts (Don't)
 const viewport = () => {
   return { width: window.innerWidth }
 }
@@ -256,7 +279,7 @@ interface cannot express it.
   union used by an interface moves to `/types/`.
 
 ```ts
-// src/interfaces/UserProfile.ts (Do)
+// shared/interfaces/UserProfile.ts (Do)
 export default interface UserProfile {
   id: string
   name: string
@@ -264,7 +287,7 @@ export default interface UserProfile {
 ```
 
 ```ts
-// src/interfaces/user.ts (Don't)
+// shared/interfaces/user.ts (Don't)
 export interface IUserProfile {
   id: string
 }
@@ -278,7 +301,7 @@ export interface IUserSettings {
 
 Applies to `.ts` / `.tsx` files in `/types/`.
 
-`src/types/` is the exception, not a second interfaces folder. It holds
+`types/` is the exception, not a second interfaces folder. It holds
 `Options` interfaces shared by methods and hooks, and the few types an
 interface cannot express: unions, literal types, mapped and conditional
 types, generics over a type parameter (`T & { id: string }`).
@@ -295,14 +318,14 @@ types, generics over a type parameter (`T & { id: string }`).
   always interfaces.
 
 ```ts
-// src/types/UserRole.ts (Do)
+// shared/types/UserRole.ts (Do)
 type UserRole = 'admin' | 'member'
 
 export type { UserRole as default }
 ```
 
 ```ts
-// src/interfaces/UserPreview.ts (Do)
+// shared/interfaces/UserPreview.ts (Do)
 import type UserProfile from './UserProfile'
 
 export default interface UserPreview extends Pick<UserProfile, 'id'> {
@@ -311,7 +334,7 @@ export default interface UserPreview extends Pick<UserProfile, 'id'> {
 ```
 
 ```ts
-// src/types/UserPreview.ts (Don't)
+// shared/types/UserPreview.ts (Don't)
 import type UserProfile from '../interfaces/UserProfile'
 
 export type UserPreview = Pick<UserProfile, 'id'> & { avatar: string }
@@ -330,14 +353,14 @@ Applies to `.ts` / `.tsx` files in `/constants/`.
 - `constant-no-mutable-state`: constants are static data. No top-level
   `let` or `var`, no `new Map()` / `new Set()`, no setters, and the file
   never mutates the constant. State that changes at runtime (a clock, a
-  cache, listeners) belongs in a class in `src/classes/` or in a hook.
+  cache, listeners) belongs in a class in `classes/` or in a hook.
 - Non-exported helper constants used to build the object are allowed. No
   named exports (`export const`) in constant files.
 - **Convention:** do not mutate a constant from other files either. Lint can
   only see mutations inside the constant file itself.
 
 ```ts
-// src/constants/API.ts (Do)
+// client/constants/API.ts (Do)
 const API = {
   path: '/api/v1/',
   port: 4000
@@ -347,7 +370,7 @@ export default API
 ```
 
 ```ts
-// src/constants/api.ts (Don't)
+// client/constants/api.ts (Don't)
 const apiConfig = {
   path: '/api/v1/',
   port: 4000,
@@ -363,7 +386,7 @@ Applies to `.ts` / `.tsx` files in `/classes/`.
 
 Use a class when something holds state that changes over time and exposes
 methods to read or change it (a store, a client with a connection, a custom
-`Error`). Stateless logic stays in `src/methods/`.
+`Error`). Stateless logic stays in `methods/`.
 
 - `class-name-pascal-case`: class names are PascalCase.
 - `class-filename-matches-name`: the file name matches the class name.
@@ -371,7 +394,7 @@ methods to read or change it (a store, a client with a connection, a custom
 - `class-require-default-export`: the named class is the default export.
 
 ```ts
-// src/classes/ClockStore.ts (Do)
+// client/classes/ClockStore.ts (Do)
 export default class ClockStore {
   private listeners = new Set<() => void>()
 
@@ -384,7 +407,7 @@ export default class ClockStore {
 ```
 
 ```ts
-// src/classes/stores.ts (Don't)
+// client/classes/stores.ts (Don't)
 export class clockStore {}
 
 export class TimerStore {}
@@ -399,7 +422,7 @@ Applies to projects using Tailwind CSS. **Convention**, enforced by
   (`bg-background`, `text-muted-foreground`), never raw palette colors
   (`bg-zinc-100`) or hex values.
 - Change the look of a design-system component through its variants and
-  sizes, not through `className`. Add a variant in `src/components/ui/` when
+  sizes, not through `className`. Add a variant in `client/components/ui/` when
   a treatment recurs. `className` on a component is for layout (margin,
   width, position).
 - Add recurring values as `@theme` tokens instead of arbitrary values like
@@ -461,7 +484,7 @@ it; run the formatter.
   6. one blank line, then stylesheets
 
 ```tsx
-// src/main.tsx
+// client/main.tsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import Application from './components/Application'
@@ -485,7 +508,7 @@ createRoot(document.getElementById('root')!).render(
    instead.
 4. The only accepted exceptions are narrow `overrides` in
    `oxlint.config.ts` for code you do not own (generated, vendored or
-   CLI-managed files such as `src/components/ui/**`). Scope them to exact
+   CLI-managed files such as `client/components/ui/**`). Scope them to exact
    paths and rules, and add a comment with the reason.
 5. If a rule seems impossible to satisfy in your own code, stop and ask
    before adding any exception.

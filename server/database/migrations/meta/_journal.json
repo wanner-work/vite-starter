@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798637866061,
+      "tag": "0000_yummy_nova",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798638898136,
+      "tag": "0001_better-auth",
+      "breakpoints": true
+    }
+  ]
+}

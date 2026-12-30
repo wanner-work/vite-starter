@@ -2,8 +2,8 @@ import { defineConfigWithRules } from '@wanner.work/oxlint-rules'
 
 export default defineConfigWithRules(
   {
-    // The route tree is generated and maintained by TanStack Router.
-    ignorePatterns: ['src/routeTree.gen.ts']
+    // Skip the generated route tree and Nitro output.
+    ignorePatterns: ['client/routeTree.gen.ts', '.nitro/**', '.output/**']
   },
   { shadcn: true }
 )

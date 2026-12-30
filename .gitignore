@@ -10,6 +10,11 @@ tsconfig.tsbuildinfo
 
 node_modules
 .tanstack
+.nitro
+.output
+.env
+.env.*
+!.env.example
 dist
 dist-ssr
 *.local
