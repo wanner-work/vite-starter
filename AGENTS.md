@@ -11,6 +11,7 @@ Read and follow [CODESTYLE.md](CODESTYLE.md) before writing or changing code.
 - Keep `shared/` independent of `client/` and `server/`, with no secrets or
   browser-only or server-only dependencies. `client/` may import only types
   from `server/`, such as the oRPC router type.
+- Tests and their helpers live in `tests/`; see [Tests](#tests).
 
 ## Routing
 
@@ -75,6 +76,57 @@ Before finishing code changes, run these checks:
   generated route tree.
 - `pnpm format:check` verifies formatting without changing files.
   Use `pnpm format` to apply formatting.
+- `pnpm test` runs the code tests.
+
+## Tests
+
+Vitest is the only test runner. `vitest.config.ts` defines two projects:
+
+- `unit` (`pnpm test`, `pnpm test:watch`) runs `tests/unit/**/*.test.{ts,tsx}`
+  in Node without a server, database or browser. Test methods, query
+  options and procedures there, and replace their dependencies with
+  `vi.mock`. Mocks are reset before each test.
+- `e2e` (`pnpm test:e2e`) runs `tests/e2e/**/*.test.ts` one at a time in
+  Chromium through the Playwright library. Use it for flows across the UI,
+  API and database. It needs Docker and no `.env`: the global setup installs
+  Chromium if missing, starts the Compose `test-database` on port 54321,
+  applies migrations, builds the app and serves it on port 4173.
+- `pnpm test:all` runs both projects.
+
+Layout:
+
+```text
+tests/
+  unit/              code tests
+  e2e/               browser tests
+    setup/           global.ts starts the run; database.ts resets per test
+    test.ts          test with a page in a fresh browser context
+  constants/         SEED_DATA, TEST_DATABASE, TEST_APP
+  methods/database/  start, migrate, reset and seed the test database
+  methods/app/       build and serve the app
+  methods/e2e/       shared browser steps such as signIn
+  scripts/           plain Node entry points for package scripts
+```
+
+- Follow CODESTYLE.md in `tests/` as well. Lint enforces the folder rules
+  only in `tests/methods/` and `tests/constants/`, so put every shared
+  helper or data object there, never into test, setup or script files.
+- Import client code with `@/`, as the client does, and server code and
+  other test files with relative paths.
+- E2E tests import `test` from `tests/e2e/test.ts` and use its `page`.
+  Locate elements by role, label or text, as a user would. Wait with
+  Playwright's `waitFor` and assert changing values with `expect.poll`.
+- Every E2E test starts from the seed. Put seed values in
+  `tests/constants/SEED_DATA.ts` and insert them in
+  `tests/methods/database/seedTestDatabase.ts` with the Drizzle schemas.
+  The reset empties all tables in the public schema itself, so new tables
+  only need seed data if tests rely on it. Never point seeds or resets at
+  `DATABASE_URL`.
+- `pnpm db:seed:test` starts, migrates and seeds the test database by hand
+  and leaves it running for inspection.
+- When the server needs a new environment variable, add a test value in
+  `tests/methods/app/startTestApp.ts`.
+- Run `pnpm test:e2e` after changes that affect the app's behaviour.
 
 ## Commits
 
@@ -117,3 +169,15 @@ adding features:
    works without Docker or backend environment variables, and that
    `pnpm build` generates `dist/`. Run the [checks above](#checks) and use
    `pnpm preview` to check the static build locally.
+
+5. Replace the backend-specific examples in `tests/unit/` and `tests/e2e/`
+   with tests for the new frontend. Remove `tests/methods/database/`,
+   `tests/methods/e2e/signIn.ts`, `tests/scripts/`,
+   `tests/e2e/setup/database.ts` with the `setupFiles` entry that loads it
+   in `vitest.config.ts`, `SEED_DATA` and `TEST_DATABASE` in
+   `tests/constants/`, the `db:seed:test` script and the database steps in
+   `tests/e2e/setup/global.ts`. In
+   `tests/methods/app/startTestApp.ts`, start
+   `pnpm preview --host 127.0.0.1 --port 4173` without backend environment
+   overrides and wait for the app root. Verify both
+   `pnpm test` and `pnpm test:e2e` without Docker.

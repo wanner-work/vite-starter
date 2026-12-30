@@ -21,9 +21,11 @@
     "client",
     "server",
     "shared",
+    "tests",
     "global.d.ts",
     "drizzle.config.ts",
     "vite.config.ts",
+    "vitest.config.ts",
     "oxlint.config.ts",
     "oxfmt.config.ts"
   ]
