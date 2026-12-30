@@ -11,6 +11,40 @@ Read and follow CODESTYLE.md before writing or changing code.
   same file-kind and domain structure as in `client/` and `server/`. See
   `CODESTYLE.md` for the dependency boundaries.
 
+## Frontend-only setup
+
+When setting up a new project from this template, confirm whether it needs
+its own backend. For a frontend-only project, simplify the new copy before
+adding features:
+
+1. Replace the login and PostgreSQL-backed counter in
+   `client/components/Application.tsx` with the project's frontend. Remove
+   the unused auth and counter components, the auth session query in
+   `client/methods/auth/`, and the Better Auth and oRPC clients in `client/api/`.
+2. Remove the `nitro/vite` import and plugin from `vite.config.ts`. Remove
+   `server/`, `docker-compose.yml` and `drizzle.config.ts` from the new copy.
+   Remove their entries from `tsconfig.json` and the lint and format ignore
+   lists, keeping the generated route tree excluded.
+3. Remove the `start` and `db:*` scripts and the backend `.env.example`
+   entries (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_URL`,
+   `BETTER_AUTH_SECRET` and `PORT`). Remove the unused backend dependencies
+   so pnpm updates the lockfile:
+
+   ```bash
+   pnpm remove nitro @orpc/client @orpc/server @orpc/tanstack-query \
+     better-auth @better-auth/drizzle-adapter drizzle-orm drizzle-kit postgres
+   ```
+
+   Keep TanStack Query if the frontend calls an external API. If it is unused,
+   remove its provider and router context before removing the package. Keep
+   Zod if the frontend uses it for validation.
+
+4. Keep the React, Vite, TanStack Router and wanner.work rules setup. Update
+   the new project's docs to describe its frontend-only setup. Verify that
+   `pnpm dev` works without Docker or backend environment variables, and that
+   `pnpm build` generates `dist/`. Run `pnpm lint`, `pnpm typecheck` and
+   `pnpm format:check`. Use `pnpm preview` to check the static build locally.
+
 ## Commits
 
 Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
