@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import authClient from '@/api/authClient'
-import orpc from '@/api/orpc'
+import AccountQueryProvider from '@/components/auth/AccountQueryProvider'
 import AuthForm from '@/components/auth/AuthForm'
 import Counter from '@/components/Counter'
 import sessionQuery from '@/methods/auth/sessionQuery'
@@ -19,7 +19,6 @@ export default function Application() {
     onSuccess: async () => {
       await queryClient.cancelQueries({ queryKey: sessionOptions.queryKey })
       queryClient.setQueryData(sessionOptions.queryKey, null)
-      queryClient.removeQueries({ queryKey: orpc.counter.key() })
     }
   })
 
@@ -47,7 +46,9 @@ export default function Application() {
               Sign out
             </button>
             {signOut.isError && <p role="alert">Could not sign out.</p>}
-            <Counter />
+            <AccountQueryProvider key={session.data.id}>
+              <Counter />
+            </AccountQueryProvider>
           </>
         ) : (
           <AuthForm />

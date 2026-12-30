@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import orpc from '@/api/orpc'
-import ChildComponent from '@/components/ChildComponent'
 
 export default function Counter() {
   const queryClient = useQueryClient()
@@ -25,7 +24,7 @@ export default function Counter() {
       >
         Increase
       </button>
-      {counter.data !== undefined && <ChildComponent count={counter.data} />}
+      {counter.data !== undefined && <p>{counter.data}</p>}
     </div>
   )
 }

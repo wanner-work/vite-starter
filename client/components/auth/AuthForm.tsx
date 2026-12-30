@@ -1,14 +1,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import authClient from '@/api/authClient'
 import sessionQuery from '@/methods/auth/sessionQuery'
 
 export default function AuthForm() {
   const [register, setRegister] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const queryClient = useQueryClient()
   const submit = useMutation({
-    mutationFn: async (fields: FormData) => {
+    networkMode: 'always',
+    // Read credentials here so they never become mutation variables.
+    mutationFn: async () => {
+      const form = formRef.current
+      if (!form) {
+        throw new Error('Missing credentials')
+      }
+
+      const fields = new FormData(form)
       const name = fields.get('name') ?? ''
       const email = fields.get('email')
       const password = fields.get('password')
@@ -32,7 +41,7 @@ export default function AuthForm() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    submit.mutate(new FormData(event.currentTarget))
+    submit.mutate()
   }
 
   const toggleMode = () => {
@@ -41,7 +50,7 @@ export default function AuthForm() {
   }
 
   return (
-    <form className="grid max-w-sm gap-3" onSubmit={handleSubmit}>
+    <form ref={formRef} className="grid max-w-sm gap-3" onSubmit={handleSubmit}>
       {register && (
         <label className="grid gap-1">
           Name
